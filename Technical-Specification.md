@@ -24,8 +24,7 @@ the robots and additional obstacles that are in the virtual world and
 what sensors and actuators are connected to the different bricks.
 
 ![overview of using the
-simulator](img/bricks_simulator_overview.pdf){#fig:overview
-width=".5\\textwidth"}
+simulator](img/bricks_simulator_overview.pdf)
 
 The rest of this documents defines the inner workings of the simulator,
 including how it handles physics, how the 'world' is visualised, how
