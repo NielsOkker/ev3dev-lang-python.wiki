@@ -1,10 +1,5 @@
----
-author:
-- ev3dev2simulator
-bibliography:
-- references.bib
-title: Technical Specification
----
+Technical Specification
+===========
 
 Introduction
 ============
