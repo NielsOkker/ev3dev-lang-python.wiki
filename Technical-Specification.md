@@ -22,7 +22,7 @@ A single configuration file determines the ’world’ setup; it describes
 the robots and additional obstacles that are in the virtual world and
 what sensors and actuators are connected to the different bricks.
 
-![overview of using the simulator](img/bricks_simulator_overview.pdf)
+![overview of using the simulator](img/bricks_simulator_overview.png)
 
 The rest of this documents defines the inner workings of the simulator,
 including how it handles physics, how the ’world’ is visualised, how
@@ -292,7 +292,7 @@ may then return the total job time of the actuator action (in case of
 motor jobs) or the sensor value.
 
 ![handling of a message within the
-simulator](img/message_processing.pdf)
+simulator](img/message_processing.png)
 
 ## Internal structure
 
@@ -338,7 +338,7 @@ are drawn per list to improve the performance. The underlying software
 is able to efficiently render batches of sprites. A summary of the
 workings of the simulator is shown in [4](#fig:domain).
 
-![handling of a message within the simulator](img/domain.pdf)
+![handling of a message within the simulator](img/domain.png)
 
 # Bluetooth
 
