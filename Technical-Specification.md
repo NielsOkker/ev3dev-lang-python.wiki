@@ -1,6 +1,3 @@
-Technical Specification
-===========
-
 Introduction
 ============
 
