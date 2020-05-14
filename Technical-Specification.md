@@ -1,49 +1,45 @@
-Introduction
-============
+# Introduction
 
 This document describes the technical specifications of the ev3dev2
 simulator. This simulator allows code designed for Lego Mindstorms EV3
 robots to be executed in a virtual environment without any modifications
 to the code. After running the simulator, a user can run multiple Python
-applications as if they run on a Lego Mindstorms EV3 Brick[^1]. The
+applications as if they run on a Lego Mindstorms EV3 Brick\[1\]. The
 simulator is designed specifically to simulate bricks running the
-operating system ev3dev[^2] and its corresponding ev3dev Python
-library[^3]. The second version of this library is called 'ev3dev2'.
+operating system ev3dev\[2\] and its corresponding ev3dev Python
+library\[3\]. The second version of this library is called ’ev3dev2’.
 
-As [1](#fig:overview){reference-type="ref" reference="fig:overview"}
-shows, the simulator can be configured to simulate multiple robots that
-each consist of multiple bricks. Multiple bricks on a robot are useful
-to allow for additional sensors and actuators to be connected. The
-software created by the user that would be run on a brick, now does not
-connect to the normal ev3dev API/library that is installed on an actual
-brick, but uses a fake ev3dev API that is provided with the simulator.
-This fake API automatically connects to the simulator.
+As [1](#fig:overview) shows, the simulator can be configured to simulate
+multiple robots that each consist of multiple bricks. Multiple bricks on
+a robot are useful to allow for additional sensors and actuators to be
+connected. The software created by the user that would be run on a
+brick, now does not connect to the normal ev3dev API/library that is
+installed on an actual brick, but uses a fake ev3dev API that is
+provided with the simulator. This fake API automatically connects to the
+simulator.
 
-A single configuration file determines the 'world' setup; it describes
+A single configuration file determines the ’world’ setup; it describes
 the robots and additional obstacles that are in the virtual world and
 what sensors and actuators are connected to the different bricks.
 
-![overview of using the
-simulator](img/bricks_simulator_overview.pdf){#fig:overview
-width=".5\\textwidth"}
+![overview of using the simulator](img/bricks_simulator_overview.pdf)
 
 The rest of this documents defines the inner workings of the simulator,
-including how it handles physics, how the 'world' is visualised, how
+including how it handles physics, how the ’world’ is visualised, how
 sensor and actuators are processed and how calls to the fake API are
 forwarded to the simulator.
 
-Tools and versions
-==================
+# Tools and versions
 
-The simulator and the 'fake' ev3dev2 API are made using Python 3.7.
-Because the 'fake' library simulates the Python ev3dev2 library/API, it
+The simulator and the ’fake’ ev3dev2 API are made using Python 3.7.
+Because the ’fake’ library simulates the Python ev3dev2 library/API, it
 must be written in Python. The simulator could be written in any
 language, since sockets are used between the fake API and the simulator.
 Still, Python is chosen as programming language of the simulator to keep
 the entire project written in one programming language, but also to make
 use of its wide variety of libraries, its portability between operating
-systems and its high level syntax [@4160250]. The current version of the
-simulator is compatible with version 2.0.0b5 of the ev3dev2 library.
+systems and its high level syntax . The current version of the simulator
+is compatible with version 2.0.0b5 of the ev3dev2 library.
 
 The simulator uses several Python libraries. They are used to handle
 physics (Pymunk), to visualise the virtual world (Arcade and Pyglet), to
@@ -51,105 +47,104 @@ output sound (Simpleaudio and pyttsx3), doing generic math (NumPy) and
 loading configuration files (PyYAML). The following table gives an
 overview of the python libraries are used within the simulator:
 
-  **Library**   **Version**
-  ------------- -------------
-  Arcade        2.3.9
-  NumPy         1.18.2
-  Pyglet        1.5.2
-  Pymunk        5.6.0
-  pyttsx3       2.81
-  PyYAML        5.3.1
-  Simpleaudio   1.0.4
+| **Library** | **Version** |
+| :---------- | :---------- |
+| Arcade      | 2.3.9       |
+| NumPy       | 1.18.2      |
+| Pyglet      | 1.5.2       |
+| Pymunk      | 5.6.0       |
+| pyttsx3     | 2.81        |
+| PyYAML      | 5.3.1       |
+| Simpleaudio | 1.0.4       |
 
 #### Using text-to-speech
 
 The above is provided when a user installs the simulator using pip.
 Windows and macOS users can directly make use of text-to-speech. On
-windows, the pip package also installs 'pypiwin32', a Python package
+windows, the pip package also installs ’pypiwin32’, a Python package
 that allows the application to access the windows text-to-speech
-functionality. Linux users are required to install 'espeak' by hand to
-hear actual sound. For Ubuntu, running 'sudo apt install espeak' should
+functionality. Linux users are required to install ’espeak’ by hand to
+hear actual sound. For Ubuntu, running ’sudo apt install espeak’ should
 install espeak. For other distributions, please check the espeak
-documentation[^4].
+documentation\[4\].
 
-Simulation
-==========
+# Simulation
 
 The visualisation part of the simulator and the GUI are built using a
-library called Arcade[^5]. This is built on top of the popular Python
+library called Arcade\[5\]. This is built on top of the popular Python
 multimedia library Pyglet. Arcade is a Python library for creating 2D
 video games. The simulation runs at 30 FPS, in which the Arcade library
 provides an update and a draw function which are called 30 times per
 second. These provide a hook to draw sprites and handle any physics. The
-physics are handled by Pymunk[^6]. Based on the location, shape,
+physics are handled by Pymunk\[6\]. Based on the location, shape,
 velocity and mass of objects, it is able to simulate collisions of
 objects.
 
-::: {#simulation-types-and-configuration}
-Simulation types and configuration
-----------------------------------
-:::
+<div id="simulation-types-and-configuration">
+
+## Simulation types and configuration
+
+</div>
 
 The simulator has support for various configurations. Configurations are
 described in a YAML file. A configuration describes a virtual world that
 may contain a selection of obstacles and robots. An example of a
-configuration file can be found in
-[8](#appendix-b-configuration){reference-type="ref"
-reference="appendix-b-configuration"}. Four configurations are shipped
-with the simulator. One configuration using a simple robot with one
-brick, a configuration with a 'Mars Rover', which is a robot with two
-bricks, a configuration with two simple robots and finally a
-configuration with two 'Mars Rovers'. Other configurations can be
-created by adding a YAML file.
+configuration file can be found in [8](#appendix-b-configuration). Four
+configurations are shipped with the simulator. One configuration using a
+simple robot with one brick, a configuration with a ‘Mars Rover’, which
+is a robot with two bricks, a configuration with two simple robots and
+finally a configuration with two ’Mars Rovers’. Other configurations can
+be created by adding a YAML file.
 
 Besides these configurations, a separate file describes the settings of
 the simulator. These are settings that a user will probably never
 change. It contains the following data about the simulation:
 
--   display settings
+  - display settings
 
--   executable settings
+  - executable settings
 
--   image paths
+  - image paths
 
--   sizes of Lego parts
+  - sizes of Lego parts
 
--   wheel physics settings
+  - wheel physics settings
 
 The configuration is handled by a *Config* class. Its task is to load
 YAML files and store the settings while the simulation is running. The
 simulator provides the ability to configure some settings via
 command-line arguments. By default the simulator starts with the single
-small robot setup. Using '-t name\_of\_the\_configuration', you can
+small robot setup. Using ’-t name\_of\_the\_configuration’, you can
 select a different configuration. The world configuration files can be
-found in the directory 'config/world\_configurations'. Other
+found in the directory ’config/world\_configurations’. Other
 command-line arguments are screen related such as whether you want the
-simulator to start 'fullscreen', 'maximized' or on your second screen
+simulator to start ’fullscreen’, ’maximized’ or on your second screen
 (if applicable).
 
-::: {#measurements}
-Measurements and scaling {#measurements}
-------------------------
-:::
+<div id="measurements">
+
+## Measurements and scaling
+
+</div>
 
 For the simulator to be effective, the measurements of the real world
 need to match those of the simulation. Throughout the simulation, the
-world 'model' is handled in millimeters. Because of the limitations of
+world ’model’ is handled in millimeters. Because of the limitations of
 Arcade, the model eventually needs to be scaled to pixels. This has to
 be used instead of some other, non-display dependent measurement unit.
 Based on an advice by Pymunk, the physics are also scaled to match the
 visualisation. This has the consequence that sensor measurements based
 on the physics such as the ultrasonic sensor must be converted back
-based on this scaling. The scaling is based on the size of the 'world'
+based on this scaling. The scaling is based on the size of the ’world’
 in the configuration file and the screen size found in the settings
 file. The exact measurements (in millimeters) of the robot can be found
-in [7](#appendix-a-robot-measurements){reference-type="ref"
-reference="appendix-a-robot-measurements"}.
+in [7](#appendix-a-robot-measurements).
 
-::: {#robots}
-Robots {#robot}
-------
-:::
+<div id="robots">
+
+## Robots
+
+</div>
 
 The robots of the simulation consist of several parts which represent it
 sensors and actuators, like the body, the touch sensor, and the color
@@ -159,7 +154,7 @@ sensor.
 
 The color sensor interacts with lakes and borders via collision
 detection. When a collision occurs between the sensor and one of these
-objects, the sensor 'senses' the color. The collision is detected by
+objects, the sensor ‘senses’ the color. The collision is detected by
 checking if the center point of the color sensor is within the border
 polygon of a lake, or if it is inside of one of the rectangles of the
 border.
@@ -173,24 +168,24 @@ simplified quadrilateral shape to improve the simulation performance.
 
 #### Ultrasonic sensor
 
-r0.42
 
-![image](img/image1.png){width="40%"}
+![image](img/image1.png)
 
 The ultrasonic sensor, which is pointing forward, measures distance
-using Pymunk's *segment queries*. These can be seen as ray-casts, i.e.
+using Pymunk’s *segment queries*. These can be seen as ray-casts, i.e.
 something is shot from a point in a given direction (drawing an
 invisible straight line) until it hits an object. See
-[\[fig:rays\_us\]](#fig:rays_us){reference-type="ref"
-reference="fig:rays_us"}, where the lines are drawn. The distance
-between the objects is the length of the line. The ultrasonic sensor
-draws two lines, one for each eye, to better simulate the real robot. If
-both 'eyes' see an object, the measurement of the left eye gets used.
+[\[fig:rays\_us\]](#fig:rays_us), where the lines are drawn. The
+distance between the objects is the length of the line. The ultrasonic
+sensor draws two lines, one for each eye, to better simulate the real
+robot. If both ’eyes’ see an object, the measurement of the left eye
+gets used.
 
-::: {#robot-data}
-Robot Data
-----------
-:::
+<div id="robot-data">
+
+## Robot Data
+
+</div>
 
 #### Movement
 
@@ -216,20 +211,20 @@ The sound output of the simulation is handled in the fake API. The
 sound-connector intercept the calls that would be made to the operating
 system of the robot and converts these to calls to a text-to-speech
 function, a sound-file player function or a beep making function. The
-library 'pyttsx3' accepts a text and can output this text as sound on
-any operating system. The library 'simpleaudio' can play audio-files and
+library ’pyttsx3’ accepts a text and can output this text as sound on
+any operating system. The library ’simpleaudio’ can play audio-files and
 can make beeps for a provided time, with a specified frequency.
 
 But, just like robot movement, sound is also passed to the simulation
 using jobs. For each frame, a job tells what to display on the screen.
 For beeps, it displays the frequency of the beep. For text-to-speech, it
-says: 'saying \<text that is required by the user\>'. For sound-files,
+says: ’saying \<text that is required by the user\>’. For sound-files,
 it display the name of the file. The displaying of the sound might be
 useful when actual sound output is not desired.
 
 #### Sensors
 
-Every frame the simulation checks the robot's sensors. The sensor data
+Every frame the simulation checks the robot’s sensors. The sensor data
 is stored in the *RobotState* using the address of the sensor as the
 key. This way data can be requested by using the correct sensor port
 address.
@@ -243,38 +238,33 @@ blocking it is made sure that no more than one request can be made per
 frame to the simulator. If the time since the last request has not
 exceeded the time of one frame, a cached value is returned.
 
-Communication and internal structure
-====================================
+# Communication and internal structure
 
 For the simulator to work, each application that would normally be run
 on a brick (as part of an entire robot), now needs to be able to connect
 to simulator. These brick Python applications using the fake API are now
-seen as 'clients' of the simulator. To facilitate the connections
+seen as ’clients’ of the simulator. To facilitate the connections
 between a client and the simulator, TCP/IP sockets are used. Commands
 are sent over these connections. The connection and messages of one
-brick 'client' are shown in
-[2](#fig:communication_between){reference-type="ref"
-reference="fig:communication_between"}.
+brick ’client’ are shown in [2](#fig:communication_between).
 
-![communication between client and
-simulator](img/image2.png){#fig:communication_between
-width=".7\\textwidth"}
+![communication between client and simulator](img/image2.png)
 
 Types of commands:
 
--   **DataRequest:** Request to retrieve the value of a given sensor.
+  - **DataRequest:** Request to retrieve the value of a given sensor.
 
--   **RotateCommand:** Command to move a motor by a given distance at a
+  - **RotateCommand:** Command to move a motor by a given distance at a
     given speed.
 
--   **LedCommand:** Command to activate a led using a given color.
+  - **LedCommand:** Command to activate a led using a given color.
 
--   **SoundCommand:** Command to 'display' given sound.
+  - **SoundCommand:** Command to ‘display’ given sound.
 
 To establish these connections, an object of class *ServerSockets* is
 initialized in a separate thread when the simulator starts. This server
 listens for incoming connections. Based on the configuration, it shows
-for which brick 'client', the application should be started. When the
+for which brick ’client’, the application should be started. When the
 client application starts, it creates a connection to the simulator, the
 *ServerSockets* object then creates a *ClientSocketHandler* in a new
 thread, specifically for the connected client. Afterwards, the handler
@@ -285,7 +275,7 @@ process starts over again.
 
 When the simulator is running, the *ClientSocketHandler* knows to which
 brick on which robot it belongs and therefore knows how to process its
-messages correctly. Clients themselves do not 'know' who they are, they
+messages correctly. Clients themselves do not ‘know’ who they are, they
 simply send their commands to the attached *ClientSocketHandler* socket.
 
 The *ClientSocketHandler* forwards the received message to
@@ -295,19 +285,16 @@ is forwarded to the right *RobotSimulator* object based on which
 *RobotSimulator* object was given on startup.
 
 How a single message is processed within the simulator is shown in
-[3](#fig:message_handling){reference-type="ref"
-reference="fig:message_handling"}. It comes in as a message in bytes,
-then it gets forwarded to the message processor which translates it to a
-request or a series of jobs that gets added to the robot simulator. This
-call may then return the total job time of the actuator action (in case
-of motor jobs) or the sensor value.
+[3](#fig:message_handling). It comes in as a message in bytes, then it
+gets forwarded to the message processor which translates it to a request
+or a series of jobs that gets added to the robot simulator. This call
+may then return the total job time of the actuator action (in case of
+motor jobs) or the sensor value.
 
 ![handling of a message within the
-simulator](img/message_processing.pdf){#fig:message_handling
-width=".7\\textwidth"}
+simulator](img/message_processing.pdf)
 
-Internal structure
-------------------
+## Internal structure
 
 Now it is clear how messages from the clients are processed and get to a
 *RobotSimulator*, it is time to give an overview of how the simulation
@@ -349,18 +336,13 @@ run on the GUI thread, draws the current state based on the *WorldState*
 and *RobotStates*. It retrieves the sprites and draws them. The sprites
 are drawn per list to improve the performance. The underlying software
 is able to efficiently render batches of sprites. A summary of the
-workings of the simulator is shown in
-[4](#fig:domain){reference-type="ref" reference="fig:domain"}.
+workings of the simulator is shown in [4](#fig:domain).
 
-![handling of a message within the
-simulator](img/domain.pdf){#fig:domain width=".7\\textwidth"}
+![handling of a message within the simulator](img/domain.pdf)
 
-Bluetooth
-=========
+# Bluetooth
 
-r0.35
-
-![image](img/image5.png){width="32%"}
+![image](img/image5.png)
 
 Some robots support two or more bricks/clients. In the real world, these
 bricks can communicate via Bluetooth. This communication is most often
@@ -377,12 +359,11 @@ to handle the Bluetooth communication. This socket is wrapped into a
 This wrapper translates any specific *BluetoothSocket* functions to
 regular Python socket functions and vice versa.
 
-'Faking' the ev3dev2 library with connectors {#connectors}
-============================================
+# ’Faking’ the ev3dev2 library with connectors
 
-R0.12
+<span>R</span><span>0.12</span>
 
-![image](img/image6.png){width="12%"}
+![image](img/image6.png)
 
 To gather data about the executing behavior of the robot, it is
 necessary to somehow tap into the internal ev3dev2 Python library
@@ -394,14 +375,14 @@ desire.
 
 For example, the *motor.py* file. This file contains classes like
 *LargeMotor* and *MoveTank,* which provide a way to send instructions to
-the robot's motors. The base class is the *Motor* class, see
-[\[fig:motor\_class\_inheritance\]](#fig:motor_class_inheritance){reference-type="ref"
-reference="fig:motor_class_inheritance"}. This class interacts with the
-robot's hardware via writing variables to files. Much of the movement
-logic is in the MoveTank and *MotorSet* classes. The *Motor* class
-mostly holds setters for hardware-specific variables, which are to be
-written to the files. These setters make an ideal place to intercept the
-variables and send them to a simulator instead of the hardware.
+the robot’s motors. The base class is the *Motor* class, see
+[\[fig:motor\_class\_inheritance\]](#fig:motor_class_inheritance). This
+class interacts with the robot’s hardware via writing variables to
+files. Much of the movement logic is in the MoveTank and *MotorSet*
+classes. The *Motor* class mostly holds setters for hardware-specific
+variables, which are to be written to the files. These setters make an
+ideal place to intercept the variables and send them to a simulator
+instead of the hardware.
 
 The variables are set to the *Motor* class whenever a function in for
 example the *MotorSet* class is processing a movement. This function
@@ -411,34 +392,22 @@ a *Connector*. A connector needs to keep track of the variables which
 are set and also intercept the call which executes the movement. In the
 *Motor* class, a *MotorConnector* is initialized. This connector
 intercepts the previously mentioned setters
-([\[fig:interception\_of\_speed\_setter\]](#fig:interception_of_speed_setter){reference-type="ref"
-reference="fig:interception_of_speed_setter"}) and functions that
-execute the movement
-([6](#fig:interception_of_movement_exection){reference-type="ref"
-reference="fig:interception_of_movement_exection"}).
+([\[fig:interception\_of\_speed\_setter\]](#fig:interception_of_speed_setter))
+and functions that execute the movement
+([6](#fig:interception_of_movement_exection)).
 
-![image](img/image8.png){#fig:interception_of_movement_exection
-height="3em"}
-[\[fig:interception\_of\_speed\_setter\]]{#fig:interception_of_speed_setter
-label="fig:interception_of_speed_setter"}
+![image](img/image8.png)
+<span id="fig:interception_of_speed_setter" label="fig:interception_of_speed_setter">\[fig:interception\_of\_speed\_setter\]</span>
 
-![image](img/image7.png){#fig:interception_of_movement_exection
-height="3em"}
-[\[fig:interception\_of\_movement\_exection\]]{#fig:interception_of_movement_exection
-label="fig:interception_of_movement_exection"}
+![image](img/image7.png)
+<span id="fig:interception_of_movement_exection" label="fig:interception_of_movement_exection">\[fig:interception\_of\_movement\_exection\]</span>
 
 The *run\_to\_rel\_pos()* function of the *MotorConnector* (called in
-the last line of
-[6](#fig:interception_of_movement_exection){reference-type="ref"
-reference="fig:interception_of_movement_exection"}) will use the
-intercepted movement variables to create a *RotateCommand*. This is sent
-to the simulator, see
-[7](#fig:command_from_motor_to_simulator){reference-type="ref"
-reference="fig:command_from_motor_to_simulator"}.
+the last line of [6](#fig:interception_of_movement_exection)) will use
+the intercepted movement variables to create a *RotateCommand*. This is
+sent to the simulator, see [7](#fig:command_from_motor_to_simulator).
 
-![command from motor to
-simulator](img/image9.png){#fig:command_from_motor_to_simulator
-width=".9\\textwidth"}
+![command from motor to simulator](img/image9.png)
 
 The process of intercepting data using connectors is repeated by other
 components like *Leds* and *Sound*. The sensor classes do not send data
@@ -459,86 +428,86 @@ without sending extra calls to the simulator.
 Changes made to the code of the existing ev3dev2 library have been kept
 to a minimum. These changes are:
 
--   connectors in the *Motor*, *Leds*, *Sound* and sensor classes.
+  - connectors in the *Motor*, *Leds*, *Sound* and sensor classes.
 
--   *running\_until* in the *Motor* class.
+  - *running\_until* in the *Motor* class.
 
-Robot Measurements {#appendix-a-robot-measurements}
-==================
+# Robot Measurements
 
 Below are the dimensions and positions of the robot and its parts. The
 positions and dimensions of the obstacles on the course can be found in
 the config files. All values are in millimeters.
 
-::: {#measurements-1}
-Measurements {#measurements-1}
-------------
-:::
+<div id="measurements-1">
 
-  **Part**                   **Width**   **Height**
-  -------------------------- ----------- ------------
-  Body                       72          110
-  Color sensor               22          22
-  Touch sensor left/right    72          41
-  Touch sensor rear          129         10
-  Ultrasonic sensor top      55          45
-  Ultrasonic sensor bottom   57          22
-  Wheel                      28          55
+## Measurements
+
+</div>
+
+| **Part**                 | **Width** | **Height** |
+| :----------------------- | :-------- | :--------- |
+| Body                     | 72        | 110        |
+| Color sensor             | 22        | 22         |
+| Touch sensor left/right  | 72        | 41         |
+| Touch sensor rear        | 129       | 10         |
+| Ultrasonic sensor top    | 55        | 45         |
+| Ultrasonic sensor bottom | 57        | 22         |
+| Wheel                    | 28        | 55         |
 
 Touch sensor vertical side: 19mm, horizontal side: 50mm.
 
 In the simulation, the center of the axis between the two wheels is used
 as the center point of the robot. The measurements below indicate the
-offset of the center point of a given part regarding to the robot's
+offset of the center point of a given part regarding to the robot’s
 center point.
 
-::: {#small-robot-parts-offset}
-Small robot parts offset
-------------------------
-:::
+<div id="small-robot-parts-offset">
 
-  **Part**                  **X**   **Y**
-  ------------------------- ------- -------
-  Body                      0       -22.5
-  Color sensor              0       +81
-  Front ultrasonic sensor   0       -91.5
-  Touch sensor left         -75     +102
-  Touch sensor right        +75     +102
-  Wheel left                -60     0
-  Wheel right               +60     0
+## Small robot parts offset
 
-::: {#large-robot-parts-offset}
-Large robot parts offset
-------------------------
-:::
+</div>
 
-  **Part**                  **X**   **Y**
-  ------------------------- ------- -------
-  Arm                       +15     +102
-  Body left                 +39     -22.5
-  Body right                -39     -22.5
-  Color sensor center       0       +84
-  Color sensor left         -69     +102
-  Color sensor right        +69     +102
-  Touch sensor left         -65     +102
-  Touch sensor right        +65     +102
-  Touch sensor rear         0       -165
-  Ultrasonic sensor front   -22     +56
-  Ultrasonic sensor rear    0       -145
-  Wheel left                -60     0
-  Wheel right               +60     0
+| **Part**                | **X** | **Y**  |
+| :---------------------- | :---- | :----- |
+| Body                    | 0     | \-22.5 |
+| Color sensor            | 0     | \+81   |
+| Front ultrasonic sensor | 0     | \-91.5 |
+| Touch sensor left       | \-75  | \+102  |
+| Touch sensor right      | \+75  | \+102  |
+| Wheel left              | \-60  | 0      |
+| Wheel right             | \+60  | 0      |
 
-Example configuration {#appendix-b-configuration}
-=====================
+<div id="large-robot-parts-offset">
 
-[^1]: <https://www.lego.com/en-us/product/ev3-intelligent-brick-45500>
+## Large robot parts offset
 
-[^2]: <https://www.ev3dev.org/>
+</div>
 
-[^3]: <https://github.com/ev3dev/ev3dev-lang-python>
+| **Part**                | **X** | **Y**  |
+| :---------------------- | :---- | :----- |
+| Arm                     | \+15  | \+102  |
+| Body left               | \+39  | \-22.5 |
+| Body right              | \-39  | \-22.5 |
+| Color sensor center     | 0     | \+84   |
+| Color sensor left       | \-69  | \+102  |
+| Color sensor right      | \+69  | \+102  |
+| Touch sensor left       | \-65  | \+102  |
+| Touch sensor right      | \+65  | \+102  |
+| Touch sensor rear       | 0     | \-165  |
+| Ultrasonic sensor front | \-22  | \+56   |
+| Ultrasonic sensor rear  | 0     | \-145  |
+| Wheel left              | \-60  | 0      |
+| Wheel right             | \+60  | 0      |
 
-[^4]: http://espeak.sourceforge.net/
 
-[^5]: <https://arcade.academy/>
+1.  <https://www.lego.com/en-us/product/ev3-intelligent-brick-45500>
 
-[^6]: <http://www.pymunk.org/en/latest>
+2.  <https://www.ev3dev.org/>
+
+3.  <https://github.com/ev3dev/ev3dev-lang-python>
+
+4.  http://espeak.sourceforge.net/
+
+5.  <https://arcade.academy/>
+
+6.  <http://www.pymunk.org/en/latest>
