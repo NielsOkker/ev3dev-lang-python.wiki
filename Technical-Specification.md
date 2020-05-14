@@ -168,7 +168,6 @@ simplified quadrilateral shape to improve the simulation performance.
 
 #### Ultrasonic sensor
 
-<span>r</span><span>0.42</span>
 
 ![image](img/image1.png)
 
@@ -343,8 +342,6 @@ workings of the simulator is shown in [4](#fig:domain).
 
 # Bluetooth
 
-<span>r</span><span>0.35</span>
-
 ![image](img/image5.png)
 
 Some robots support two or more bricks/clients. In the real world, these
@@ -502,7 +499,6 @@ center point.
 | Wheel left              | \-60  | 0      |
 | Wheel right             | \+60  | 0      |
 
-# Example configuration
 
 1.  <https://www.lego.com/en-us/product/ev3-intelligent-brick-45500>
 
