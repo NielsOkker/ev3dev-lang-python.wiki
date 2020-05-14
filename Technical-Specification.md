@@ -84,10 +84,9 @@ physics are handled by Pymunk[^6]. Based on the location, shape,
 velocity and mass of objects, it is able to simulate collisions of
 objects.
 
-::: {#simulation-types-and-configuration}
+
 Simulation types and configuration
 ----------------------------------
-:::
 
 The simulator has support for various configurations. Configurations are
 described in a YAML file. A configuration describes a virtual world that
@@ -126,10 +125,9 @@ command-line arguments are screen related such as whether you want the
 simulator to start 'fullscreen', 'maximized' or on your second screen
 (if applicable).
 
-::: {#measurements}
-Measurements and scaling {#measurements}
+
+Measurements and scaling
 ------------------------
-:::
 
 For the simulator to be effective, the measurements of the real world
 need to match those of the simulation. Throughout the simulation, the
@@ -145,10 +143,10 @@ file. The exact measurements (in millimeters) of the robot can be found
 in [7](#appendix-a-robot-measurements){reference-type="ref"
 reference="appendix-a-robot-measurements"}.
 
-::: {#robots}
-Robots {#robot}
+
+Robots
 ------
-:::
+
 
 The robots of the simulation consist of several parts which represent it
 sensors and actuators, like the body, the touch sensor, and the color
@@ -174,7 +172,7 @@ simplified quadrilateral shape to improve the simulation performance.
 
 r0.42
 
-![image](img/image1.png){width="40%"}
+![image](img/image1.png)
 
 The ultrasonic sensor, which is pointing forward, measures distance
 using Pymunk's *segment queries*. These can be seen as ray-casts, i.e.
@@ -186,10 +184,8 @@ between the objects is the length of the line. The ultrasonic sensor
 draws two lines, one for each eye, to better simulate the real robot. If
 both 'eyes' see an object, the measurement of the left eye gets used.
 
-::: {#robot-data}
 Robot Data
 ----------
-:::
 
 #### Movement
 
@@ -256,8 +252,7 @@ brick 'client' are shown in
 reference="fig:communication_between"}.
 
 ![communication between client and
-simulator](img/image2.png){#fig:communication_between
-width=".7\\textwidth"}
+simulator](img/image2.png)
 
 Types of commands:
 
@@ -352,14 +347,14 @@ workings of the simulator is shown in
 [4](#fig:domain){reference-type="ref" reference="fig:domain"}.
 
 ![handling of a message within the
-simulator](img/domain.pdf){#fig:domain width=".7\\textwidth"}
+simulator](img/domain.pdf)
 
 Bluetooth
 =========
 
 r0.35
 
-![image](img/image5.png){width="32%"}
+![image](img/image5.png)
 
 Some robots support two or more bricks/clients. In the real world, these
 bricks can communicate via Bluetooth. This communication is most often
@@ -381,7 +376,7 @@ regular Python socket functions and vice versa.
 
 R0.12
 
-![image](img/image6.png){width="12%"}
+![image](img/image6.png)
 
 To gather data about the executing behavior of the robot, it is
 necessary to somehow tap into the internal ev3dev2 Python library
